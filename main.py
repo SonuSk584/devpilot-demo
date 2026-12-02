@@ -30,3 +30,8 @@ def create_note(note: Note):
 def list_notes():
     """Return all stored notes."""
     return [n.model_dump() for n in NOTES]
+
+@app.get("/api/notes/count")
+def count_notes():
+    """Return the number of stored notes."""
+    return {"count": len(NOTES)}

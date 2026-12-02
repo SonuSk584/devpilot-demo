@@ -1,4 +1,3 @@
-
 import pytest
 from fastapi.testclient import TestClient
 
@@ -26,3 +25,19 @@ def test_create_note():
 
 def test_list_notes_empty():
     assert client.get("/api/notes").json() == []
+
+
+def test_notes_count_zero():
+    """When no notes are stored, count should be zero."""
+    response = client.get("/api/notes/count")
+    assert response.status_code == 200
+    assert response.json() == {"count": 0}
+
+
+def test_notes_count_after_two_creations():
+    """After creating two notes, count should be two."""
+    client.post("/api/notes", json={"title": "Note1", "body": "Body1"})
+    client.post("/api/notes", json={"title": "Note2", "body": "Body2"})
+    response = client.get("/api/notes/count")
+    assert response.status_code == 200
+    assert response.json() == {"count": 2}
