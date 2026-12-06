@@ -1,5 +1,6 @@
 from fastapi import FastAPI
 from pydantic import BaseModel, Field
+from fastapi import Query
 
 app = FastAPI()
 
@@ -35,3 +36,11 @@ def list_notes():
 def count_notes():
     """Return the number of stored notes."""
     return {"count": len(NOTES)}
+
+
+@app.get("/api/notes/search")
+def search_notes(q: str = Query(..., description="Search query")):
+    """Return notes whose title or body contains the query, case‑insensitive."""
+    lower_q = q.lower()
+    matches = [n.model_dump() for n in NOTES if lower_q in n.title.lower() or lower_q in n.body.lower()]
+    return matches

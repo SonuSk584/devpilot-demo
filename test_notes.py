@@ -41,3 +41,34 @@ def test_notes_count_after_two_creations():
     response = client.get("/api/notes/count")
     assert response.status_code == 200
     assert response.json() == {"count": 2}
+
+
+def test_search_title_match():
+    """Search should match notes by title fragment case‑insensitively."""
+    client.post("/api/notes", json={"title": "My Special Note", "body": "Content"})
+    response = client.get("/api/notes/search?q=special")
+    assert response.status_code == 200
+    data = response.json()
+    assert len(data) == 1
+    assert data[0]["title"] == "My Special Note"
+    assert data[0]["body"] == "Content"
+
+
+def test_search_body_match():
+    """Search should match notes by body fragment case‑insensitively."""
+    client.post("/api/notes", json={"title": "Title", "body": "Important details here"})
+    response = client.get("/api/notes/search?q=DETAILS")
+    assert response.status_code == 200
+    data = response.json()
+    assert len(data) == 1
+    assert data[0]["title"] == "Title"
+    assert data[0]["body"] == "Important details here"
+
+
+def test_search_no_match():
+    """Search with a non‑matching query should return an empty list."""
+    client.post("/api/notes", json={"title": "First", "body": "Alpha"})
+    client.post("/api/notes", json={"title": "Second", "body": "Beta"})
+    response = client.get("/api/notes/search?q=gamma")
+    assert response.status_code == 200
+    assert response.json() == []
