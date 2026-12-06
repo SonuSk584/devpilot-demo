@@ -35,3 +35,9 @@ def list_notes():
 def count_notes():
     """Return the number of stored notes."""
     return {"count": len(NOTES)}
+
+
+@app.get("/health")
+def health():
+    """Health-check endpoint."""
+    return {"status": "ok"}

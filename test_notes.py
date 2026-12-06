@@ -41,3 +41,9 @@ def test_notes_count_after_two_creations():
     response = client.get("/api/notes/count")
     assert response.status_code == 200
     assert response.json() == {"count": 2}
+
+
+def test_health():
+    response = client.get("/health")
+    assert response.status_code == 200
+    assert response.json() == {"status": "ok"}
