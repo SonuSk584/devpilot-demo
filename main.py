@@ -1,4 +1,5 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, Query, Response
+import json
 from pydantic import BaseModel, Field
 
 app = FastAPI()
@@ -27,9 +28,22 @@ def create_note(note: Note):
 
 
 @app.get("/api/notes")
-def list_notes():
-    """Return all stored notes."""
-    return [n.model_dump() for n in NOTES]
+def list_notes(
+    limit: int = Query(50, ge=1, le=100),
+    offset: int = Query(0, ge=0)
+):
+    """Return stored notes with pagination.
+
+    Returns a JSON list of notes limited by `limit` and starting at `offset`.
+    Includes an `X-Total-Count` header with the total number of notes.
+    """
+    total = len(NOTES)
+    paged = NOTES[offset : offset + limit]
+    return Response(
+        content=json.dumps([n.model_dump() for n in paged]),
+        media_type="application/json",
+        headers={"X-Total-Count": str(total)}
+    )
 
 @app.get("/api/notes/count")
 def count_notes():
