@@ -41,3 +41,18 @@ def test_notes_count_after_two_creations():
     response = client.get("/api/notes/count")
     assert response.status_code == 200
     assert response.json() == {"count": 2}
+
+
+def test_get_note_success():
+    """Retrieve a note by valid index returns the note."""
+    client.post("/api/notes", json={"title": "Test", "body": "Body"})
+    response = client.get("/api/notes/0")
+    assert response.status_code == 200
+    assert response.json() == {"title": "Test", "body": "Body"}
+
+
+def test_get_note_not_found():
+    """Requesting a non‑existent index returns 404 with proper detail."""
+    response = client.get("/api/notes/5")
+    assert response.status_code == 404
+    assert response.json() == {"detail": "Note not found"}

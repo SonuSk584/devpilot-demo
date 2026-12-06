@@ -1,4 +1,4 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 
 app = FastAPI()
@@ -35,3 +35,11 @@ def list_notes():
 def count_notes():
     """Return the number of stored notes."""
     return {"count": len(NOTES)}
+
+
+@app.get("/api/notes/{index}")
+def get_note(index: int):
+    """Return note at given index or 404 if not found."""
+    if index < 0 or index >= len(NOTES):
+        raise HTTPException(status_code=404, detail="Note not found")
+    return NOTES[index].model_dump()
