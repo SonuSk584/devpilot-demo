@@ -1,3 +1,4 @@
+"""A tiny FastAPI notes app used to test DevPilot."""
 from fastapi import FastAPI
 from pydantic import BaseModel, Field
 
