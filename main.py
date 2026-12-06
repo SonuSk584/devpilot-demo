@@ -35,3 +35,11 @@ def list_notes():
 def count_notes():
     """Return the number of stored notes."""
     return {"count": len(NOTES)}
+
+
+@app.delete("/api/notes")
+def delete_all_notes():
+    """Remove all notes and return the number deleted."""
+    count = len(NOTES)
+    NOTES.clear()
+    return {"deleted": count}

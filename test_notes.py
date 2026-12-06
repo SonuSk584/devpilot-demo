@@ -41,3 +41,16 @@ def test_notes_count_after_two_creations():
     response = client.get("/api/notes/count")
     assert response.status_code == 200
     assert response.json() == {"count": 2}
+
+
+def test_delete_all_notes():
+    """Create two notes, delete all, and verify count and empty list."""
+    client.post("/api/notes", json={"title": "Note1", "body": "Body1"})
+    client.post("/api/notes", json={"title": "Note2", "body": "Body2"})
+    del_response = client.delete("/api/notes")
+    assert del_response.status_code == 200
+    assert del_response.json() == {"deleted": 2}
+    # After deletion, list should be empty
+    list_response = client.get("/api/notes")
+    assert list_response.status_code == 200
+    assert list_response.json() == []
