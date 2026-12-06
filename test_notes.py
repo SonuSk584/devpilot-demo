@@ -70,3 +70,15 @@ def test_total_count_header():
 def test_invalid_limit():
     resp = client.get("/api/notes?limit=0")
     assert resp.status_code == 422
+
+
+def test_delete_all_notes():
+    # Create two notes
+    client.post("/api/notes", json={"title": "Note1", "body": "Body1"})
+    client.post("/api/notes", json={"title": "Note2", "body": "Body2"})
+    # Delete all notes
+    resp = client.delete("/api/notes")
+    assert resp.status_code == 200
+    assert resp.json() == {"deleted": 2}
+    # Ensure list is now empty
+    assert client.get("/api/notes").json() == []
