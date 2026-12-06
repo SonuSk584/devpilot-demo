@@ -41,3 +41,32 @@ def test_notes_count_after_two_creations():
     response = client.get("/api/notes/count")
     assert response.status_code == 200
     assert response.json() == {"count": 2}
+
+
+def test_pagination():
+    # Create three notes
+    client.post("/api/notes", json={"title": "Note1", "body": "Body1"})
+    client.post("/api/notes", json={"title": "Note2", "body": "Body2"})
+    client.post("/api/notes", json={"title": "Note3", "body": "Body3"})
+    # Request with limit=2 and offset=1 should return Note2 and Note3
+    resp = client.get("/api/notes?limit=2&offset=1")
+    assert resp.status_code == 200
+    assert resp.json() == [
+        {"title": "Note2", "body": "Body2"},
+        {"title": "Note3", "body": "Body3"},
+    ]
+
+
+def test_total_count_header():
+    # Create three notes
+    client.post("/api/notes", json={"title": "Note1", "body": "Body1"})
+    client.post("/api/notes", json={"title": "Note2", "body": "Body2"})
+    client.post("/api/notes", json={"title": "Note3", "body": "Body3"})
+    resp = client.get("/api/notes?limit=2&offset=1")
+    assert resp.status_code == 200
+    assert resp.headers.get("X-Total-Count") == "3"
+
+
+def test_invalid_limit():
+    resp = client.get("/api/notes?limit=0")
+    assert resp.status_code == 422
